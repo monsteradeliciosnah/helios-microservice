@@ -1,0 +1,86 @@
+openapi: 3.0.3
+info:
+  title: Helios API
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+paths:
+  /v1/health:
+    get:
+      summary: Liveness probe
+      responses:
+        '200':
+          description: OK
+  /v1/tasks:
+    get:
+      summary: List tasks
+      responses:
+        '200':
+          description: A list of tasks
+    post:
+      summary: Create task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewTask'
+      responses:
+        '201':
+          description: Created
+  /v1/tasks/{id}:
+    get:
+      summary: Get task
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: OK }
+        '404': { description: Not found }
+    patch:
+      summary: Update task
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTask'
+      responses:
+        '200': { description: OK }
+        '404': { description: Not found }
+    delete:
+      summary: Delete task
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '204': { description: No Content }
+components:
+  schemas:
+    Task:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        done: { type: boolean }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    NewTask:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string }
+    UpdateTask:
+      type: object
+      properties:
+        title: { type: string }
+        done: { type: boolean }
